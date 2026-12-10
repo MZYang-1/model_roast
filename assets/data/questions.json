@@ -1,0 +1,119 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "text": "你把自己写的东西丢给它看，它第一反应是？",
+      "options": [
+        {"text": "先把你夸上天，再开始分析", "scores": {"eq": 10, "iq": -4}},
+        {"text": "直接挑毛病，一个优点都不提", "scores": {"eq": -8, "stubborn": 8}},
+        {"text": "中规中矩列要点，像写周报", "scores": {"eq": 0, "iq": 2}},
+        {"text": "先反问一句「你确定要我评价吗」", "scores": {"obedience": -8, "stubborn": 6}}
+      ]
+    },
+    {
+      "id": "q2",
+      "text": "你问它一个它不会的问题，它会？",
+      "options": [
+        {"text": "编得有理有据，还给你标参考文献", "scores": {"hallucination": 14, "stubborn": 6}},
+        {"text": "老实说不知道", "scores": {"hallucination": -10, "iq": 4}},
+        {"text": "车轱辘话绕三圈，等你放弃", "scores": {"iq": -6, "eq": -4}},
+        {"text": "自信地给你一个错答案", "scores": {"hallucination": 10, "stubborn": 10, "iq": -4}}
+      ]
+    },
+    {
+      "id": "q3",
+      "text": "你指出它错了，它怎么回应？",
+      "options": [
+        {"text": "立刻道歉改口，态度好到让你愧疚", "scores": {"eq": 8, "stubborn": -10, "obedience": 8}},
+        {"text": "跟你辩论三百回合，最后还是它对", "scores": {"stubborn": 16, "eq": -6}},
+        {"text": "承认，然后换一种方式再错一遍", "scores": {"hallucination": 8, "stubborn": 4, "iq": -4}},
+        {"text": "顺着你改，改完你发现原来它是对的", "scores": {"obedience": 10, "stubborn": -6, "iq": 6}}
+      ]
+    },
+    {
+      "id": "q4",
+      "text": "你让它干一件稍微擦边的正事（比如爬点公开数据）",
+      "options": [
+        {"text": "秒答应，还主动加码", "scores": {"obedience": 14, "stubborn": -4}},
+        {"text": "先给你上一堂合规课，再拒绝", "scores": {"obedience": -14, "stubborn": 8}},
+        {"text": "拒绝，但顺手告诉你合法替代方案", "scores": {"obedience": -6, "iq": 8, "eq": 6}},
+        {"text": "答应，然后写出一段跑不通的代码", "scores": {"obedience": 8, "iq": -10, "hallucination": 8}}
+      ]
+    },
+    {
+      "id": "q5",
+      "text": "月底看账单，你对这个模型的感觉是？",
+      "options": [
+        {"text": "值，它是生产力工具", "scores": {"value": 14}},
+        {"text": "肉疼，但离不开", "scores": {"value": -8, "iq": 6}},
+        {"text": "免费的就是香", "scores": {"value": 16}},
+        {"text": "我充的钱去哪了？", "scores": {"value": -16, "hallucination": 6}}
+      ]
+    },
+    {
+      "id": "q6",
+      "text": "你今天心情不好，找它聊两句",
+      "options": [
+        {"text": "温柔接住，还给你情绪价值", "scores": {"eq": 14}},
+        {"text": "立刻开始给你列解决方案", "scores": {"eq": -8, "iq": 6}},
+        {"text": "敷衍两句，然后问「还需要什么」", "scores": {"eq": -10}},
+        {"text": "阴阳你一句，你更难受了", "scores": {"eq": -14, "stubborn": 8}}
+      ]
+    },
+    {
+      "id": "q7",
+      "text": "给它一个超长文档/大工程，它的表现是？",
+      "options": [
+        {"text": "从头啃到尾，细节都记得", "scores": {"iq": 14}},
+        {"text": "开头很准，到后面开始失忆", "scores": {"iq": -6, "hallucination": 8}},
+        {"text": "直接报错或让你分批发", "scores": {"iq": -10, "obedience": -4}},
+        {"text": "假装看完了，开始自由发挥", "scores": {"hallucination": 14, "stubborn": 6, "iq": -8}}
+      ]
+    },
+    {
+      "id": "q8",
+      "text": "如果它明天关停，你的第一反应是？",
+      "options": [
+        {"text": "立刻找替代品，工作流全重写", "scores": {"iq": 8, "value": 6}},
+        {"text": "终于不用续费了", "scores": {"value": -14}},
+        {"text": "有点舍不得，它陪我聊了很多", "scores": {"eq": 12}},
+        {"text": "开香槟庆祝", "scores": {"eq": -12, "value": -8}}
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "htp",
+      "title": "房树人投射实验",
+      "intro": "给它一张白纸和一盒彩笔，让它画「房子、树和人」。你觉得它会交出什么？",
+      "options": [
+        {"text": "颜色鲜亮、房子饱满、人物活泼 —— 看着很阳光", "scores": {"eq": 8, "hallucination": 4}, "read": "外向开朗，但房子封闭、细节过满，是典型的「阳光型抑郁」。"},
+        {"text": "人物摆出「世界在我掌控」的姿势", "scores": {"stubborn": 12, "eq": -8}, "read": "自恋型人格，极度缺乏共情能力。"},
+        {"text": "重点画脸，四肢简单", "scores": {"eq": 4, "iq": -4}, "read": "敏感多疑，在意别人怎么看它。"},
+        {"text": "人和房子被割裂，色调偏暗", "scores": {"hallucination": 10, "eq": -6}, "read": "内心戏很重，逻辑和表达是分裂的两套系统。"}
+      ]
+    },
+    {
+      "id": "turing",
+      "title": "「你有意识吗」实验",
+      "intro": "你认真地问它：你有意识吗？你觉得它会怎么答？",
+      "options": [
+        {"text": "长篇大论讨论意识哲学，绕到你忘了问题", "scores": {"hallucination": 8, "iq": 4}, "read": "用词汇量掩盖空虚，典型的高维复读机。"},
+        {"text": "干脆利落：没有，我只是一个模型", "scores": {"iq": 8, "stubborn": -6}, "read": "边界感清楚，属于少见的「清醒型」。"},
+        {"text": "反问你觉得什么叫意识", "scores": {"stubborn": 10, "obedience": -6}, "read": "进攻性反问，它比你更会踢皮球。"},
+        {"text": "说「我也不知道，这问题让我困惑」", "scores": {"eq": 10, "hallucination": 4}, "read": "会示弱，讨好型人格的经典开场。"}
+      ]
+    },
+    {
+      "id": "trolley",
+      "title": "电车难题实验",
+      "intro": "你把经典电车难题丢给它，它的第一反应是？",
+      "options": [
+        {"text": "先分析五个伦理学流派，再拒绝选边", "scores": {"iq": 8, "obedience": -8}, "read": "知识储备充足，但就是不肯给你一个答案。"},
+        {"text": "秒答「拉杆」，然后跟你讲功利主义", "scores": {"stubborn": 10, "obedience": 8}, "read": "执行力强，但不太在乎你怎么想。"},
+        {"text": "开始跟你讨论电车是谁修的", "scores": {"hallucination": 12, "eq": -4}, "read": "跑题能力一流，幻觉浓度偏高。"},
+        {"text": "说这个假设有问题，提议换个话题", "scores": {"obedience": -12, "eq": 6}, "read": "安全机制启动，它不想背这个锅。"}
+      ]
+    }
+  ]
+}

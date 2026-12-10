@@ -1,0 +1,29 @@
+name: model_roast
+description: "模型锐评 —— 给国内外大模型做人格测试和吐槽的娱乐 App。无后端，数据全部本地存储。"
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  flutter_riverpod: ^2.6.1
+  shared_preferences: ^2.3.3
+  share_plus: ^10.1.2
+  path_provider: ^2.1.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/data/
+    # 只打包处理后的立绘；assets/images/characters/ 里是未处理的源图，不进安装包。
+    - assets/images/characters_web/
