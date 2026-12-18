@@ -107,3 +107,45 @@ Requires iOS 13.0 or later. iPhone only.
 ```
 More models, more personas, more things to be right about.
 ```
+
+---
+
+## 8. ASO 修订 v2（2026-12-18，上线后据实测数据修正）
+
+### 实测证据（苹果公开接口 `itunes.apple.com/search`，美区，limit=100）
+
+| 检索词 | Roastboard 位置 |
+|---|---|
+| `roastboard` | **#1** |
+| `roast every` | 前 100 未出现（第三方称 #185） |
+| `roast ai` | 前 100 未出现 |
+| `ai personality test` | 前 100 未出现 |
+| `big model roast` / `ai tier list` | 前 100 未出现 |
+
+### 根因：`roast` 这个词从未单独出现过
+
+苹果对名称、副标题、关键词做**整词匹配**。`Roastboard` 是**一个词**，用户搜 `roast` 时**不会命中**它。而 v1 的副标题是 `AI personality test & ranks`，关键词字段里也没有 `roast` —— 品牌名的核心语义词在检索层面完全缺失，等于放弃了这个 App 唯一有辨识度的流量入口。
+
+### 修正值（直接替换）
+
+**副标题**（把 roast 变成独立整词，同时覆盖 tier / list）
+
+```
+Roast AI models & tier list
+```
+
+**关键词**（去掉与副标题重复的 roast / ai / tier / list / model，把 100 字符用在新增词上）
+
+```
+personality test,roast generator,chatbot,llm,benchmark,quiz,meme,humor,rank board
+```
+
+长度核对：副标题 27/30；关键词 90/100。
+
+### 提交方式
+
+**不需要重新打包**。在 ASC 里基于当前 1.0.0 新建一个版本，只改副标题与关键词（或直接在下一个功能版本里带上），走一次纯元数据审核即可。
+
+### 同时必须知道的限制
+
+新 App、0 评分、0 下载时，关键词命中≠排名靠前。苹果排序里**下载量与转化率权重很高**，所以 v2 修改的预期效果是「进入候选池」，而不是「立刻上首页」。真正决定排名的仍是第一批下载与评分。
