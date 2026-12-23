@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:model_roast/l10n/l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/content.dart';
@@ -6,7 +7,7 @@ import '../models/result.dart';
 import '../services/local_store.dart';
 
 final sharedPrefsProvider = Provider<SharedPreferences>(
-  (ref) => throw UnimplementedError('sharedPrefsProvider 未初始化'),
+  (ref) => throw UnimplementedError(L10n.s('sharedPrefsProvider 未初始化')),
 );
 
 final localStoreProvider = Provider<LocalStore>(
@@ -43,31 +44,30 @@ class AppState {
     Map<String, String>? tierBoard,
     String? nickname,
     bool? disclaimerAccepted,
-  }) =>
-      AppState(
-        results: results ?? this.results,
-        posts: posts ?? this.posts,
-        customModels: customModels ?? this.customModels,
-        tierBoard: tierBoard ?? this.tierBoard,
-        nickname: nickname ?? this.nickname,
-        disclaimerAccepted: disclaimerAccepted ?? this.disclaimerAccepted,
-      );
+  }) => AppState(
+    results: results ?? this.results,
+    posts: posts ?? this.posts,
+    customModels: customModels ?? this.customModels,
+    tierBoard: tierBoard ?? this.tierBoard,
+    nickname: nickname ?? this.nickname,
+    disclaimerAccepted: disclaimerAccepted ?? this.disclaimerAccepted,
+  );
 }
 
 class AppNotifier extends StateNotifier<AppState> {
   final LocalStore _store;
 
   AppNotifier(this._store)
-      : super(
-          AppState(
-            results: _store.loadResults(),
-            posts: _store.loadPosts(),
-            customModels: _store.loadCustomModels(),
-            tierBoard: _store.loadTierBoard(),
-            nickname: _store.loadNickname(),
-            disclaimerAccepted: _store.loadDisclaimerAccepted(),
-          ),
-        );
+    : super(
+        AppState(
+          results: _store.loadResults(),
+          posts: _store.loadPosts(),
+          customModels: _store.loadCustomModels(),
+          tierBoard: _store.loadTierBoard(),
+          nickname: _store.loadNickname(),
+          disclaimerAccepted: _store.loadDisclaimerAccepted(),
+        ),
+      );
 
   Future<void> acceptDisclaimer() async {
     state = state.copyWith(disclaimerAccepted: true);

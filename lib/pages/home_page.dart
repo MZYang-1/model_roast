@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:model_roast/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/content.dart';
@@ -16,6 +17,7 @@ class HomePage extends ConsumerStatefulWidget {
 
 class _HomePageState extends ConsumerState<HomePage> {
   String _category = 'text';
+  // 地区筛选存中文原值（与数据层一致），仅在显示时翻译。
   String _region = '全部';
 
   static const _categories = [
@@ -32,7 +34,7 @@ class _HomePageState extends ConsumerState<HomePage> {
 
     return libraryAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('素材加载失败：$e')),
+      error: (e, _) => Center(child: Text(L10n.f('素材加载失败：{e}', {'e': '$e'}))),
       data: (library) {
         final all = [...library.models, ...app.customModels];
         final models = all
@@ -66,10 +68,10 @@ class _HomePageState extends ConsumerState<HomePage> {
                   ),
                 ),
               if (models.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(vertical: 40),
                   child: Text(
-                    '这个分类还没有模型，点右下角加一个',
+                    L10n.s('这个分类还没有模型，点右下角加一个'),
                     textAlign: TextAlign.center,
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
@@ -77,7 +79,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               const SizedBox(height: 8),
               Center(
                 child: ComicButton(
-                  label: '自定义添加模型',
+                  label: L10n.s('自定义添加模型'),
                   color: ComicColors.cyan,
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const ModelEditorPage()),
@@ -107,16 +109,16 @@ class _HeroBanner extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  '给它做个 AI 格测试',
+                  L10n.s('给它做个 AI 格测试'),
                   style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900),
                 ),
               ),
               Transform.rotate(
                 angle: 0.12,
-                child: const Sticker(
-                  text: '锐评',
+                child: Sticker(
+                  text: L10n.s('锐评'),
                   color: ComicColors.pink,
                   fontSize: 18,
                 ),
@@ -124,9 +126,13 @@ class _HeroBanner extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          const Text(
-            '选一个模型，回答 11 道题，看它到底是什么人格、排在哪个段位。',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, height: 1.4),
+          Text(
+            L10n.s('选一个模型，回答 11 道题，看它到底是什么人格、排在哪个段位。'),
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              height: 1.4,
+            ),
           ),
           const SizedBox(height: 10),
           Container(
@@ -136,7 +142,7 @@ class _HeroBanner extends StatelessWidget {
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
-              '已收录 $count 个模型',
+              L10n.f('已收录 {count} 个模型', {'count': '$count'}),
               style: const TextStyle(
                 color: ComicColors.white,
                 fontSize: 12,
@@ -184,7 +190,7 @@ class _CategoryTabs extends StatelessWidget {
                     ],
                   ),
                   child: Text(
-                    label,
+                    L10n.s(label),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontWeight: FontWeight.w900,
@@ -211,29 +217,26 @@ class _RegionFilter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const regions = ['全部', '国内', '海外'];
-    return Row(
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
       children: [
         for (final r in regions)
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: GestureDetector(
-              onTap: () => onSelect(r),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: selected == r ? ComicColors.pink : ComicColors.white,
-                  border: Border.all(color: ComicColors.ink, width: 2.5),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  r,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 13,
-                    color: selected == r
-                        ? ComicColors.white
-                        : ComicColors.ink,
-                  ),
+          GestureDetector(
+            onTap: () => onSelect(r),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: selected == r ? ComicColors.pink : ComicColors.white,
+                border: Border.all(color: ComicColors.ink, width: 2.5),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                L10n.s(r),
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 13,
+                  color: selected == r ? ComicColors.white : ComicColors.ink,
                 ),
               ),
             ),
@@ -254,9 +257,9 @@ class _ModelCard extends StatelessWidget {
     return ComicBox(
       color: ComicColors.white,
       padding: const EdgeInsets.all(14),
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => QuizPage(model: model)),
-      ),
+      onTap: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => QuizPage(model: model))),
       child: Row(
         children: [
           Container(
@@ -300,7 +303,7 @@ class _ModelCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        model.region,
+                        L10n.s(model.region),
                         style: const TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w900,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:model_roast/l10n/l10n.dart';
 
 import '../models/content.dart';
 import '../models/result.dart';
@@ -52,7 +53,10 @@ class ShareCard extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(color: ComicColors.ink, width: 3),
                 ),
-                child: Text(result.modelEmoji, style: const TextStyle(fontSize: 28)),
+                child: Text(
+                  result.modelEmoji,
+                  style: const TextStyle(fontSize: 28),
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -67,7 +71,7 @@ class ShareCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '的 AI 格诊断',
+                      L10n.s('的 AI 格诊断'),
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -102,7 +106,10 @@ class ShareCard extends StatelessWidget {
               children: [
                 Text(
                   c.name,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Sticker(text: c.title, color: tier.color, fontSize: 12),
@@ -120,7 +127,10 @@ class ShareCard extends StatelessWidget {
               child: Text(
                 '「${c.catchphrase}」',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                ),
               ),
             ),
             const SizedBox(height: 12),
@@ -192,20 +202,27 @@ class ShareCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '锐评人：$nickname',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: ComicColors.ink.withValues(alpha: 0.6),
+              Flexible(
+                child: Text(
+                  L10n.f('锐评人：{name}', {'name': nickname}),
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: ComicColors.ink.withValues(alpha: 0.6),
+                  ),
                 ),
               ),
-              const Text(
-                'AI吐槽大会 · AI格测试',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w900,
-                  color: ComicColors.ink,
+              Flexible(
+                child: Text(
+                  L10n.s('AI吐槽大会 · AI格测试'),
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w900,
+                    color: ComicColors.ink,
+                  ),
                 ),
               ),
             ],
@@ -214,7 +231,7 @@ class ShareCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                '角色立绘由 AI 生成',
+                L10n.s('角色立绘由 AI 生成'),
                 textAlign: TextAlign.right,
                 style: TextStyle(
                   fontSize: 9,
@@ -234,11 +251,7 @@ class RoastShareCard extends StatelessWidget {
   final RoastPost post;
   final String nickname;
 
-  const RoastShareCard({
-    super.key,
-    required this.post,
-    required this.nickname,
-  });
+  const RoastShareCard({super.key, required this.post, required this.nickname});
 
   @override
   Widget build(BuildContext context) {
@@ -254,7 +267,7 @@ class RoastShareCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Sticker(text: '今日吐槽', color: ComicColors.white, fontSize: 16),
+          Sticker(text: L10n.s('今日吐槽'), color: ComicColors.white, fontSize: 16),
           const SizedBox(height: 16),
           Container(
             width: double.infinity,
@@ -282,7 +295,10 @@ class RoastShareCard extends StatelessWidget {
             children: [
               Text(
                 '—— 吐槽 ${post.modelName}',
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                ),
               ),
               Text(
                 nickname,
@@ -295,8 +311,8 @@ class RoastShareCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          const Text(
-            'AI吐槽大会',
+          Text(
+            L10n.s('AI吐槽大会'),
             style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900),
           ),
         ],
@@ -325,14 +341,14 @@ class TierBoardShareCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
-            '我的大模型段位榜',
+          Text(
+            L10n.s('我的大模型段位榜'),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
           ),
           const SizedBox(height: 4),
           Text(
-            '夯 > 顶级 > 人上人 > NPC > 拉完了',
+            L10n.s('夯 > 顶级 > 人上人 > NPC > 拉完了'),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 12,
@@ -367,8 +383,10 @@ class TierBoardShareCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         entry.value.isEmpty
-                            ? '（空）'
-                            : entry.value.map((m) => '${m.emoji}${m.name}').join('  '),
+                            ? L10n.s('（空）')
+                            : entry.value
+                                  .map((m) => '${m.emoji}${m.name}')
+                                  .join('  '),
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -380,8 +398,8 @@ class TierBoardShareCard extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 4),
-          const Text(
-            'AI吐槽大会',
+          Text(
+            L10n.s('AI吐槽大会'),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900),
           ),

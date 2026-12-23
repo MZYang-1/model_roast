@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:model_roast/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/result.dart';
@@ -46,7 +47,7 @@ class SharePreviewPage extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('分享卡片')),
+      appBar: AppBar(title: Text(L10n.s('分享卡片'))),
       body: HalftoneBackground(
         child: Column(
           children: [
@@ -69,7 +70,7 @@ class SharePreviewPage extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: ComicButton(
-                      label: '分享到社交媒体',
+                      label: L10n.s('分享到社交媒体'),
                       color: ComicColors.green,
                       onTap: () async {
                         await ShareService.shareBoundary(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:model_roast/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/content.dart';
@@ -20,9 +21,7 @@ class TierBoardPage extends ConsumerWidget {
     }
 
     final all = [...library.models, ...app.customModels];
-    final board = <Tier, List<AiModel>>{
-      for (final t in library.tiers) t: [],
-    };
+    final board = <Tier, List<AiModel>>{for (final t in library.tiers) t: []};
     app.tierBoard.forEach((modelId, tierKey) {
       final model = all.where((m) => m.id == modelId).firstOrNull;
       if (model == null) return;
@@ -38,33 +37,42 @@ class TierBoardPage extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '段位榜',
-                        style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900),
+                        L10n.s('段位榜'),
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
                       SizedBox(height: 4),
                       Text(
-                        '点模型把它送进某一档，再点一次移出。',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                        L10n.s('点模型把它送进某一档，再点一次移出。'),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 ComicButton(
-                  label: '分享榜单',
+                  label: L10n.s('分享榜单'),
                   color: ComicColors.yellow,
                   fontSize: 14,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => SharePreviewPage(
                         customCard: TierBoardShareCard(board: board),
                         fileName: 'tier_board',
-                        shareText: '我的大模型段位榜',
+                        shareText: L10n.s('我的大模型段位榜'),
                       ),
                     ),
                   ),
@@ -79,12 +87,13 @@ class TierBoardPage extends ConsumerWidget {
               child: _TierRow(
                 tier: tier,
                 models: board[tier]!,
-                onModelTap: (model) => _showPicker(context, ref, model, library),
+                onModelTap: (model) =>
+                    _showPicker(context, ref, model, library),
               ),
             ),
           const SizedBox(height: 4),
-          const Text(
-            '未上榜的模型',
+          Text(
+            L10n.s('未上榜的模型'),
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
           ),
           const SizedBox(height: 8),
@@ -92,7 +101,9 @@ class TierBoardPage extends ConsumerWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final m in all.where((m) => !app.tierBoard.containsKey(m.id)))
+              for (final m in all.where(
+                (m) => !app.tierBoard.containsKey(m.id),
+              ))
                 _ModelChip(
                   model: m,
                   onTap: () => _showPicker(context, ref, m, library),
@@ -103,10 +114,13 @@ class TierBoardPage extends ConsumerWidget {
           if (app.tierBoard.isNotEmpty)
             Center(
               child: ComicButton(
-                label: '清空榜单',
+                label: L10n.s('清空榜单'),
                 color: ComicColors.white,
                 fontSize: 14,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 onTap: () => ref.read(appProvider.notifier).clearTierBoard(),
               ),
             ),
@@ -141,8 +155,13 @@ class TierBoardPage extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                '${model.emoji} ${model.name} 放哪一档？',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+                L10n.f('{model} 放哪一档？', {
+                  'model': '${model.emoji} ${model.name}',
+                }),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                ),
               ),
               const SizedBox(height: 14),
               for (final tier in library.tiers)
@@ -152,7 +171,9 @@ class TierBoardPage extends ConsumerWidget {
                     label: '${tier.name} · ${tier.desc}',
                     color: tier.color,
                     onTap: () {
-                      ref.read(appProvider.notifier).setTier(model.id, tier.key);
+                      ref
+                          .read(appProvider.notifier)
+                          .setTier(model.id, tier.key);
                       Navigator.of(ctx).pop();
                     },
                   ),
@@ -189,14 +210,17 @@ class _TierRow extends StatelessWidget {
               const SizedBox(width: 10),
               Text(
                 tier.desc,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 10),
           if (models.isEmpty)
             Text(
-              '（还没人上榜）',
+              L10n.s('（还没人上榜）'),
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,

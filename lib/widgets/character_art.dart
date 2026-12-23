@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:model_roast/l10n/l10n.dart';
 
 import '../models/content.dart';
 import '../theme/comic_theme.dart';
@@ -52,8 +53,8 @@ class CharacterArt extends StatelessWidget {
               border: Border.all(color: ComicColors.ink, width: 2),
               borderRadius: BorderRadius.circular(20),
             ),
-            child: const Text(
-              '立绘制作中',
+            child: Text(
+              L10n.s('立绘制作中'),
               style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
             ),
           ),

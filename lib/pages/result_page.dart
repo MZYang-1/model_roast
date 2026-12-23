@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:model_roast/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/content.dart';
@@ -27,7 +28,7 @@ class ResultPage extends ConsumerWidget {
     final similarity = Scoring.similarity(result.scores, persona);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('诊断结果')),
+      appBar: AppBar(title: Text(L10n.s('诊断结果'))),
       body: HalftoneBackground(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
@@ -48,33 +49,48 @@ class ResultPage extends ConsumerWidget {
                 children: [
                   Text(
                     '${result.modelEmoji} ${result.modelName}',
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     '${persona.emoji} ${persona.name}',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900),
+                    style: const TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     persona.tagline,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 12,
+                    runSpacing: 8,
                     children: [
-                      Sticker(text: '段位：${tier.name}', color: tier.color, fontSize: 16),
-                      const SizedBox(width: 12),
                       Sticker(
-                        text: '相似度 $similarity%',
+                        text: L10n.f('段位：{tier}', {'tier': tier.name}),
+                        color: tier.color,
+                        fontSize: 16,
+                      ),
+                      Sticker(
+                        text: L10n.f('相似度 {sim}%', {'sim': '$similarity'}),
                         color: ComicColors.white,
                         rotate: 0.05,
                       ),
                     ],
-                  ),                ],
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 16),
@@ -82,8 +98,8 @@ class ResultPage extends ConsumerWidget {
               color: ComicColors.white,
               child: Column(
                 children: [
-                  const Text(
-                    '六维画像',
+                  Text(
+                    L10n.s('六维画像'),
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
                   ),
                   const SizedBox(height: 8),
@@ -94,7 +110,7 @@ class ResultPage extends ConsumerWidget {
                   ),
                   if (model != null)
                     Text(
-                      '灰色为该模型的「官方人设」，彩色为你的实测印象',
+                      L10n.s('灰色为该模型的「官方人设」，彩色为你的实测印象'),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
@@ -112,14 +128,18 @@ class ResultPage extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    '人格解读',
+                  Text(
+                    L10n.s('人格解读'),
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     persona.desc,
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, height: 1.5),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      height: 1.5,
+                    ),
                   ),
                 ],
               ),
@@ -131,9 +151,12 @@ class ResultPage extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      '实验观察',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+                    Text(
+                      L10n.s('实验观察'),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     for (final read in result.reads)
@@ -142,7 +165,10 @@ class ResultPage extends ConsumerWidget {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('• ', style: TextStyle(fontWeight: FontWeight.w900)),
+                            const Text(
+                              '• ',
+                              style: TextStyle(fontWeight: FontWeight.w900),
+                            ),
                             Expanded(
                               child: Text(
                                 read,
@@ -166,8 +192,8 @@ class ResultPage extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    '锐评',
+                  Text(
+                    L10n.s('锐评'),
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w900,
@@ -175,6 +201,18 @@ class ResultPage extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 10),
+                  if (L10n.isEn)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        L10n.s('英文版金句正在路上，以下保留中文原味：'),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: ComicColors.white.withValues(alpha: 0.92),
+                        ),
+                      ),
+                    ),
                   for (final roast in result.roasts)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
@@ -183,11 +221,14 @@ class ResultPage extends ConsumerWidget {
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
                           color: ComicColors.white,
-                          border: Border.all(color: ComicColors.ink, width: 2.5),
+                          border: Border.all(
+                            color: ComicColors.ink,
+                            width: 2.5,
+                          ),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
-                          '「$roast」',
+                          L10n.isEn ? '“$roast”' : '「$roast」',
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
@@ -201,7 +242,7 @@ class ResultPage extends ConsumerWidget {
             ),
             const SizedBox(height: 22),
             ComicButton(
-              label: '生成分享卡片',
+              label: L10n.s('生成分享卡片'),
               color: ComicColors.green,
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(
@@ -258,7 +299,10 @@ class _CharacterHero extends StatelessWidget {
             children: [
               Text(
                 character.name,
-                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w900,
+                ),
               ),
               const SizedBox(width: 8),
               Sticker(text: character.title, color: tier.color),
@@ -266,7 +310,7 @@ class _CharacterHero extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '$modelName 的拟人形态',
+            L10n.f('{model} 的拟人形态', {'model': modelName}),
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
@@ -303,7 +347,7 @@ class _CharacterHero extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            '代表元素：${character.elements}',
+            L10n.f('代表元素：{elements}', {'elements': character.elements}),
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
@@ -313,7 +357,7 @@ class _CharacterHero extends StatelessWidget {
           if (character.hasFull) ...[
             const SizedBox(height: 4),
             Text(
-              '立绘由 AI 生成',
+              L10n.s('立绘由 AI 生成'),
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w700,

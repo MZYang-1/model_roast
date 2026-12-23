@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:model_roast/l10n/l10n.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,9 +27,9 @@ class WallPage extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    '吐槽墙',
+                    L10n.s('吐槽墙'),
                     style: TextStyle(
                       fontSize: 26,
                       fontWeight: FontWeight.w900,
@@ -37,10 +38,13 @@ class WallPage extends ConsumerWidget {
                   ),
                 ),
                 ComicButton(
-                  label: '随机来一条',
+                  label: L10n.s('随机来一条'),
                   color: ComicColors.yellow,
                   fontSize: 14,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   onTap: library == null
                       ? null
                       : () => _showRandom(context, ref, library, app),
@@ -50,10 +54,10 @@ class WallPage extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           if (app.posts.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 40),
               child: Text(
-                '还没有吐槽，点右下角写第一条',
+                L10n.s('还没有吐槽，点右下角写第一条'),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
@@ -92,7 +96,7 @@ class WallPage extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Sticker(text: '今日吐槽', color: ComicColors.white),
+              Sticker(text: L10n.s('今日吐槽'), color: ComicColors.white),
               const SizedBox(height: 14),
               Text(
                 '「$roast」',
@@ -108,20 +112,26 @@ class WallPage extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   ComicButton(
-                    label: '再来一条',
+                    label: L10n.s('再来一条'),
                     color: ComicColors.white,
                     fontSize: 14,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
                     onTap: () {
                       Navigator.of(ctx).pop();
                       _showRandom(context, ref, library, app);
                     },
                   ),
                   ComicButton(
-                    label: '收下',
+                    label: L10n.s('收下'),
                     color: ComicColors.green,
                     fontSize: 14,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
                     onTap: () => Navigator.of(ctx).pop(),
                   ),
                 ],
@@ -177,7 +187,11 @@ class _PostCard extends ConsumerWidget {
                 onTap: () => ref.read(appProvider.notifier).likePost(post.id),
                 child: Row(
                   children: [
-                    const Icon(Icons.favorite, size: 18, color: ComicColors.red),
+                    const Icon(
+                      Icons.favorite,
+                      size: 18,
+                      color: ComicColors.red,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       '${post.likes}',
@@ -193,15 +207,21 @@ class _PostCard extends ConsumerWidget {
                     builder: (_) => SharePreviewPage(
                       post: post,
                       fileName: 'roast_${post.id}',
-                      shareText: '「${post.content}」—— 吐槽 ${post.modelName}',
+                      shareText: L10n.f('「{content}」—— 吐槽 {model}', {
+                        'content': post.content,
+                        'model': post.modelName,
+                      }),
                     ),
                   ),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     Icon(Icons.share, size: 18),
                     SizedBox(width: 4),
-                    Text('分享', style: TextStyle(fontWeight: FontWeight.w900)),
+                    Text(
+                      L10n.s('分享'),
+                      style: TextStyle(fontWeight: FontWeight.w900),
+                    ),
                   ],
                 ),
               ),
@@ -246,12 +266,12 @@ class _ComposeRoastPageState extends ConsumerState<ComposeRoastPage> {
     _modelId ??= models.first.id;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('写吐槽')),
+      appBar: AppBar(title: Text(L10n.s('写吐槽'))),
       body: HalftoneBackground(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            const Text('吐槽对象', style: TextStyle(fontWeight: FontWeight.w900)),
+            Text(L10n.s('吐槽对象'), style: TextStyle(fontWeight: FontWeight.w900)),
             const SizedBox(height: 8),
             ComicBox(
               color: ComicColors.white,
@@ -275,7 +295,7 @@ class _ComposeRoastPageState extends ConsumerState<ComposeRoastPage> {
               ),
             ),
             const SizedBox(height: 16),
-            const Text('吐槽内容', style: TextStyle(fontWeight: FontWeight.w900)),
+            Text(L10n.s('吐槽内容'), style: TextStyle(fontWeight: FontWeight.w900)),
             const SizedBox(height: 8),
             ComicBox(
               color: ComicColors.white,
@@ -283,22 +303,27 @@ class _ComposeRoastPageState extends ConsumerState<ComposeRoastPage> {
                 controller: _controller,
                 maxLines: 6,
                 maxLength: 200,
-                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
-                decoration: const InputDecoration(
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 15,
+                ),
+                decoration: InputDecoration(
                   border: InputBorder.none,
-                  hintText: '它又干什么离谱的事了？',
+                  hintText: L10n.s('它又干什么离谱的事了？'),
                 ),
               ),
             ),
             const SizedBox(height: 20),
             ComicButton(
-              label: '发布到我的吐槽墙',
+              label: L10n.s('发布到我的吐槽墙'),
               color: ComicColors.green,
               onTap: () {
                 final content = _controller.text.trim();
                 if (content.isEmpty || _modelId == null) return;
                 final model = models.firstWhere((m) => m.id == _modelId);
-                ref.read(appProvider.notifier).addPost(
+                ref
+                    .read(appProvider.notifier)
+                    .addPost(
                       RoastPost(
                         id: DateTime.now().microsecondsSinceEpoch.toString(),
                         modelId: model.id,
@@ -319,9 +344,15 @@ class _ComposeRoastPageState extends ConsumerState<ComposeRoastPage> {
 
 String _formatTime(DateTime time) {
   final diff = DateTime.now().difference(time);
-  if (diff.inMinutes < 1) return '刚刚';
-  if (diff.inHours < 1) return '${diff.inMinutes} 分钟前';
-  if (diff.inDays < 1) return '${diff.inHours} 小时前';
-  if (diff.inDays < 30) return '${diff.inDays} 天前';
+  if (diff.inMinutes < 1) return L10n.s('刚刚');
+  if (diff.inHours < 1) {
+    return L10n.f('{n} 分钟前', {'n': '${diff.inMinutes}'});
+  }
+  if (diff.inDays < 1) {
+    return L10n.f('{n} 小时前', {'n': '${diff.inHours}'});
+  }
+  if (diff.inDays < 30) {
+    return L10n.f('{n} 天前', {'n': '${diff.inDays}'});
+  }
   return '${time.year}-${time.month}-${time.day}';
 }

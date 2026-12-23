@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:model_roast/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/app_provider.dart';
@@ -14,6 +15,9 @@ class MinePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final app = ref.watch(appProvider);
     final library = ref.watch(libraryProvider).valueOrNull;
+    final countNote = library == null
+        ? ''
+        : '\n${L10n.f('内置 {models} 个模型、{personas} 种人格、{characters} 个拟人角色。', {'models': '${library.models.length}', 'personas': '${library.personas.length}', 'characters': '${library.characters.length}'})}';
 
     return HalftoneBackground(
       child: ListView(
@@ -50,7 +54,10 @@ class MinePage extends ConsumerWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '测试 ${app.results.length} 次 · 吐槽 ${app.posts.length} 条',
+                        L10n.f('测试 {tests} 次 · 吐槽 {posts} 条', {
+                          'tests': '${app.results.length}',
+                          'posts': '${app.posts.length}',
+                        }),
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -61,21 +68,27 @@ class MinePage extends ConsumerWidget {
                   ),
                 ),
                 ComicButton(
-                  label: '改名',
+                  label: L10n.s('改名'),
                   color: ComicColors.white,
                   fontSize: 13,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   onTap: () => _editNickname(context, ref, app.nickname),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 18),
-          const Text('测试记录', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+          Text(
+            L10n.s('测试记录'),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+          ),
           const SizedBox(height: 10),
           if (app.results.isEmpty)
-            const Text(
-              '还没测过，回首页挑一个模型。',
+            Text(
+              L10n.s('还没测过，回首页挑一个模型。'),
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
           for (var i = 0; i < app.results.length; i++)
@@ -88,16 +101,20 @@ class MinePage extends ConsumerWidget {
                     builder: (_) => ResultPage(result: app.results[i]),
                   ),
                 ),
-                onDelete: () =>
-                    ref.read(appProvider.notifier).removeResult(app.results[i].id),
+                onDelete: () => ref
+                    .read(appProvider.notifier)
+                    .removeResult(app.results[i].id),
               ),
             ),
           const SizedBox(height: 14),
-          const Text('我的自定义模型', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+          Text(
+            L10n.s('我的自定义模型'),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+          ),
           const SizedBox(height: 10),
           if (app.customModels.isEmpty)
-            const Text(
-              '还没有自定义模型。',
+            Text(
+              L10n.s('还没有自定义模型。'),
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
           for (final m in app.customModels)
@@ -105,7 +122,10 @@ class MinePage extends ConsumerWidget {
               padding: const EdgeInsets.only(bottom: 10),
               child: ComicBox(
                 color: ComicColors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 child: Row(
                   children: [
                     Text(m.emoji, style: const TextStyle(fontSize: 22)),
@@ -117,8 +137,9 @@ class MinePage extends ConsumerWidget {
                       ),
                     ),
                     GestureDetector(
-                      onTap: () =>
-                          ref.read(appProvider.notifier).removeCustomModel(m.id),
+                      onTap: () => ref
+                          .read(appProvider.notifier)
+                          .removeCustomModel(m.id),
                       child: const Icon(Icons.delete_outline),
                     ),
                   ],
@@ -127,29 +148,75 @@ class MinePage extends ConsumerWidget {
             ),
           const SizedBox(height: 10),
           ComicButton(
-            label: '添加自定义模型',
+            label: L10n.s('添加自定义模型'),
             color: ComicColors.cyan,
             fontSize: 14,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const ModelEditorPage()),
+            onTap: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const ModelEditorPage())),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            L10n.s('界面语言'),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 10),
+          ComicBox(
+            color: ComicColors.white,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final opt in [
+                  ('system', L10n.s('跟随系统')),
+                  ('zh', '简体中文'),
+                  ('en', 'English'),
+                ])
+                  GestureDetector(
+                    onTap: () => L10n.saveMode(
+                      ref.read(sharedPrefsProvider),
+                      opt.$1,
+                      WidgetsBinding.instance.platformDispatcher.locales,
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: L10n.mode == opt.$1
+                            ? ComicColors.yellow
+                            : ComicColors.white,
+                        border: Border.all(color: ComicColors.ink, width: 2.5),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        opt.$2,
+                        style: const TextStyle(fontWeight: FontWeight.w900),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
           const SizedBox(height: 24),
-          const Text('关于', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+          Text(
+            L10n.s('关于'),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+          ),
           const SizedBox(height: 10),
           ComicBox(
             color: ComicColors.white,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'AI吐槽大会 · Roastboard',
+                Text(
+                  L10n.s('AI吐槽大会 · Roastboard'),
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '所有数据只存在你的手机里，不联网、不上传。'
-                  '${library == null ? '' : '\n内置 ${library.models.length} 个模型、${library.personas.length} 种人格、${library.characters.length} 个拟人角色。'}',
+                  '${L10n.s('所有数据只存在你的手机里，不联网、不上传。')}$countNote',
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -157,8 +224,8 @@ class MinePage extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                const Text(
-                  '免责声明',
+                Text(
+                  L10n.s('免责声明'),
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900),
                 ),
                 const SizedBox(height: 4),
@@ -173,8 +240,8 @@ class MinePage extends ConsumerWidget {
                     ),
                   ),
                 const SizedBox(height: 10),
-                const Text(
-                  '商标说明',
+                Text(
+                  L10n.s('商标说明'),
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900),
                 ),
                 const SizedBox(height: 4),
@@ -189,7 +256,7 @@ class MinePage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
                 ComicButton(
-                  label: '再看一遍免责声明',
+                  label: L10n.s('再看一遍免责声明'),
                   color: ComicColors.cyan,
                   fontSize: 13,
                   padding: const EdgeInsets.symmetric(
@@ -217,7 +284,10 @@ class MinePage extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('锐评人昵称', style: TextStyle(fontWeight: FontWeight.w900)),
+              Text(
+                L10n.s('锐评人昵称'),
+                style: TextStyle(fontWeight: FontWeight.w900),
+              ),
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -235,7 +305,7 @@ class MinePage extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               ComicButton(
-                label: '保存',
+                label: L10n.s('保存'),
                 color: ComicColors.green,
                 fontSize: 14,
                 onTap: () {
@@ -290,7 +360,10 @@ class _ResultTile extends ConsumerWidget {
                 ),
                 Text(
                   persona == null ? '' : '${persona.emoji} ${persona.name}',
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ],
             ),

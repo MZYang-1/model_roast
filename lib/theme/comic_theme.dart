@@ -130,9 +130,15 @@ class _ComicButtonState extends State<ComicButton> {
   Widget build(BuildContext context) {
     final offset = _down ? 1.0 : 5.0;
     return GestureDetector(
-      onTapDown: widget.onTap == null ? null : (_) => setState(() => _down = true),
-      onTapUp: widget.onTap == null ? null : (_) => setState(() => _down = false),
-      onTapCancel: widget.onTap == null ? null : () => setState(() => _down = false),
+      onTapDown: widget.onTap == null
+          ? null
+          : (_) => setState(() => _down = true),
+      onTapUp: widget.onTap == null
+          ? null
+          : (_) => setState(() => _down = false),
+      onTapCancel: widget.onTap == null
+          ? null
+          : () => setState(() => _down = false),
       onTap: widget.onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 80),
@@ -145,10 +151,7 @@ class _ComicButtonState extends State<ComicButton> {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: ComicColors.ink, width: 3),
           boxShadow: [
-            BoxShadow(
-              color: ComicColors.ink,
-              offset: Offset(offset, offset),
-            ),
+            BoxShadow(color: ComicColors.ink, offset: Offset(offset, offset)),
           ],
         ),
         child: Row(
@@ -159,13 +162,18 @@ class _ComicButtonState extends State<ComicButton> {
               widget.leading!,
               const SizedBox(width: 8),
             ],
-            Text(
-              widget.label,
-              style: TextStyle(
-                color: widget.textColor,
-                fontSize: widget.fontSize,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 1,
+            Flexible(
+              child: Text(
+                widget.label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: widget.textColor,
+                  fontSize: widget.fontSize,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1,
+                ),
               ),
             ),
           ],
@@ -227,9 +235,7 @@ class HalftoneBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        Positioned.fill(
-          child: CustomPaint(painter: _HalftonePainter()),
-        ),
+        Positioned.fill(child: CustomPaint(painter: _HalftonePainter())),
         child,
       ],
     );

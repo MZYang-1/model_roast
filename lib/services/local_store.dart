@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:model_roast/l10n/l10n.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -20,36 +21,32 @@ class LocalStore {
 
   List<TestResult> loadResults() => _readList(_kResults, TestResult.fromJson);
 
-  Future<void> saveResults(List<TestResult> items) => _writeList(
-        _kResults,
-        items.map((e) => e.toJson()).toList(),
-      );
+  Future<void> saveResults(List<TestResult> items) =>
+      _writeList(_kResults, items.map((e) => e.toJson()).toList());
 
   List<RoastPost> loadPosts() => _readList(_kPosts, RoastPost.fromJson);
 
-  Future<void> savePosts(List<RoastPost> items) => _writeList(
-        _kPosts,
-        items.map((e) => e.toJson()).toList(),
-      );
+  Future<void> savePosts(List<RoastPost> items) =>
+      _writeList(_kPosts, items.map((e) => e.toJson()).toList());
 
-  List<AiModel> loadCustomModels() => _readList(_kCustomModels, AiModel.fromJson);
+  List<AiModel> loadCustomModels() =>
+      _readList(_kCustomModels, AiModel.fromJson);
 
-  Future<void> saveCustomModels(List<AiModel> items) => _writeList(
-        _kCustomModels,
-        items.map((e) => e.toJson()).toList(),
-      );
+  Future<void> saveCustomModels(List<AiModel> items) =>
+      _writeList(_kCustomModels, items.map((e) => e.toJson()).toList());
 
   Map<String, String> loadTierBoard() {
     final raw = _prefs.getString(_kTierBoard);
     if (raw == null) return {};
-    return (jsonDecode(raw) as Map<String, dynamic>)
-        .map((k, v) => MapEntry(k, v as String));
+    return (jsonDecode(raw) as Map<String, dynamic>).map(
+      (k, v) => MapEntry(k, v as String),
+    );
   }
 
   Future<void> saveTierBoard(Map<String, String> board) =>
       _prefs.setString(_kTierBoard, jsonEncode(board));
 
-  String loadNickname() => _prefs.getString(_kNickname) ?? '匿名锐评人';
+  String loadNickname() => _prefs.getString(_kNickname) ?? L10n.s('匿名锐评人');
 
   Future<void> saveNickname(String name) => _prefs.setString(_kNickname, name);
 

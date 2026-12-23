@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:model_roast/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -13,6 +14,7 @@ import 'widgets/disclaimer.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
+  L10n.resolve(prefs, WidgetsBinding.instance.platformDispatcher.locales);
   runApp(
     ProviderScope(
       overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
@@ -26,11 +28,15 @@ class ModelRoastApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'AI吐槽大会',
-      debugShowCheckedModeBanner: false,
-      theme: ComicTheme.build(),
-      home: const RootShell(),
+    return ValueListenableBuilder<UiLang>(
+      valueListenable: L10n.notifier,
+      builder: (context, lang, _) => MaterialApp(
+        locale: Locale(lang.code),
+        title: L10n.s('AI吐槽大会'),
+        debugShowCheckedModeBanner: false,
+        theme: ComicTheme.build(),
+        home: KeyedSubtree(key: ValueKey(lang.code), child: const RootShell()),
+      ),
     );
   }
 }
@@ -45,8 +51,18 @@ class RootShell extends ConsumerStatefulWidget {
 class _RootShellState extends ConsumerState<RootShell> {
   int _index = 0;
 
-  static const _appBarTitles = ['AI吐槽大会', '吐槽墙', '段位榜', '我的'];
-  static const _navTitles = ['锐评', '吐槽墙', '段位榜', '我的'];
+  List<String> get _appBarTitles => [
+    L10n.s('AI吐槽大会'),
+    L10n.s('吐槽墙'),
+    L10n.s('段位榜'),
+    L10n.s('我的'),
+  ];
+  List<String> get _navTitles => [
+    L10n.s('锐评'),
+    L10n.s('吐槽墙'),
+    L10n.s('段位榜'),
+    L10n.s('我的'),
+  ];
 
   @override
   void initState() {
@@ -66,12 +82,7 @@ class _RootShellState extends ConsumerState<RootShell> {
       appBar: AppBar(title: Text(_appBarTitles[_index])),
       body: IndexedStack(
         index: _index,
-        children: const [
-          HomePage(),
-          WallPage(),
-          TierBoardPage(),
-          MinePage(),
-        ],
+        children: const [HomePage(), WallPage(), TierBoardPage(), MinePage()],
       ),
       floatingActionButton: _index == 1
           ? FloatingActionButton(

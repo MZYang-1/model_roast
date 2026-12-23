@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:model_roast/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/content.dart';
@@ -26,10 +27,7 @@ class _QuizPageState extends ConsumerState<QuizPage> {
   void initState() {
     super.initState();
     final library = ref.read(libraryProvider).valueOrNull;
-    _items = [
-      ...?library?.questions,
-      ...?library?.experiments,
-    ];
+    _items = [...?library?.questions, ...?library?.experiments];
   }
 
   Future<void> _choose(int optionIndex) async {
@@ -56,7 +54,14 @@ class _QuizPageState extends ConsumerState<QuizPage> {
       if (optionIndex == null) continue;
       final option = _items[i].options[optionIndex];
       chosen.add(option);
-      if (option.read != null) reads.add('${_items[i].title ?? ''}${option.read}');
+      if (option.read != null) {
+        final t = _items[i].title;
+        reads.add(
+          t != null
+              ? (L10n.isEn ? '$t: ${option.read}' : '$t${option.read}')
+              : '${option.read}',
+        );
+      }
     }
 
     final scores = Scoring.computeScores(widget.model, chosen);
@@ -99,9 +104,7 @@ class _QuizPageState extends ConsumerState<QuizPage> {
     final progress = (_index + 1) / _items.length;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('${widget.model.emoji} ${widget.model.name}'),
-      ),
+      appBar: AppBar(title: Text('${widget.model.emoji} ${widget.model.name}')),
       body: HalftoneBackground(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
@@ -137,7 +140,10 @@ class _QuizPageState extends ConsumerState<QuizPage> {
             ),
             const SizedBox(height: 18),
             if (item.title != null) ...[
-              Sticker(text: '经典实验 · ${item.title}', color: ComicColors.cyan),
+              Sticker(
+                text: L10n.f('经典实验 · {title}', {'title': item.title ?? ''}),
+                color: ComicColors.cyan,
+              ),
               const SizedBox(height: 12),
             ],
             ComicBox(
@@ -167,7 +173,7 @@ class _QuizPageState extends ConsumerState<QuizPage> {
             if (_index > 0)
               Center(
                 child: ComicButton(
-                  label: '上一题',
+                  label: L10n.s('上一题'),
                   color: ComicColors.white,
                   fontSize: 14,
                   padding: const EdgeInsets.symmetric(
@@ -240,5 +246,3 @@ class _OptionTile extends StatelessWidget {
     );
   }
 }
-
-

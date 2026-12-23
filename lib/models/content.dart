@@ -1,17 +1,27 @@
 import 'dart:convert';
+import 'package:model_roast/l10n/content_en.dart';
+import 'package:model_roast/l10n/l10n.dart';
 import 'package:flutter/services.dart';
 
 /// 六维度的键，顺序固定，用于雷达图与卡片渲染。
-const kDimKeys = ['iq', 'eq', 'stubborn', 'hallucination', 'value', 'obedience'];
+const kDimKeys = [
+  'iq',
+  'eq',
+  'stubborn',
+  'hallucination',
+  'value',
+  'obedience',
+];
 
-/// 六个维度的中文名。
-const kDimNames = {
-  'iq': '智商',
-  'eq': '情商',
-  'stubborn': '嘴硬',
-  'hallucination': '幻觉',
-  'value': '性价比',
-  'obedience': '服从性',
+/// 六个维度的名称。顶层 getter：每次读取按当前语言重新求值，支持 `kDimNames[k]`。
+Map<String, String> get kDimNames => {
+  'iq': L10n.s('智商'),
+  'eq': L10n.s('情商'),
+  'stubborn': L10n.s('嘴硬'),
+  // 雷达图与维度条宽度有限，英文用短标签避免溢出。
+  'hallucination': L10n.isEn ? 'Halluc.' : '幻觉',
+  'value': L10n.s('性价比'),
+  'obedience': L10n.isEn ? 'Obed.' : '服从性',
 };
 
 class Dimension {
@@ -28,32 +38,36 @@ class Dimension {
   });
 
   factory Dimension.fromJson(Map<String, dynamic> json) => Dimension(
-        key: json['key'] as String,
-        name: json['name'] as String,
-        short: json['short'] as String,
-        desc: json['desc'] as String,
-      );
+    key: json['key'] as String,
+    name: json['name'] as String,
+    short: json['short'] as String,
+    desc: json['desc'] as String,
+  );
 }
 
 class Tier {
   final String key;
-  final String name;
-  final String desc;
+  final String _name;
+  final String _desc;
   final Color color;
 
   const Tier({
     required this.key,
-    required this.name,
-    required this.desc,
+    required String name,
+    required String desc,
     required this.color,
-  });
+  }) : _name = name,
+       _desc = desc;
+
+  String get name => L10n.s(_name);
+  String get desc => L10n.isEn ? (tierDescEn[key] ?? _desc) : _desc;
 
   factory Tier.fromJson(Map<String, dynamic> json) => Tier(
-        key: json['key'] as String,
-        name: json['name'] as String,
-        desc: json['desc'] as String,
-        color: _parseColor(json['color'] as String),
-      );
+    key: json['key'] as String,
+    name: json['name'] as String,
+    desc: json['desc'] as String,
+    color: _parseColor(json['color'] as String),
+  );
 }
 
 class AiModel {
@@ -62,9 +76,11 @@ class AiModel {
   final String vendor;
   final String region;
   final String category;
+
   final Color color;
   final String emoji;
-  final String tagline;
+  final String _tagline;
+  String get tagline => L10n.isEn ? (modelTaglineEn[id] ?? _tagline) : _tagline;
   final Map<String, int> base;
   final bool custom;
 
@@ -76,10 +92,10 @@ class AiModel {
     required this.category,
     required this.color,
     required this.emoji,
-    required this.tagline,
+    required String tagline,
     required this.base,
     this.custom = false,
-  });
+  }) : _tagline = tagline;
 
   factory AiModel.fromJson(Map<String, dynamic> json) {
     final rawBase = (json['base'] as Map?) ?? const {};
@@ -92,43 +108,58 @@ class AiModel {
       color: _parseColor((json['color'] as String?) ?? '#6366F1'),
       emoji: (json['emoji'] as String?) ?? '🤖',
       tagline: (json['tagline'] as String?) ?? '',
-      base: {
-        for (final k in kDimKeys) k: (rawBase[k] as num?)?.toInt() ?? 60,
-      },
+      base: {for (final k in kDimKeys) k: (rawBase[k] as num?)?.toInt() ?? 60},
       custom: (json['custom'] as bool?) ?? false,
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'vendor': vendor,
-        'region': region,
-        'category': category,
-        'color': '#${color.toARGB32().toRadixString(16).padLeft(8, '0').substring(2)}',
-        'emoji': emoji,
-        'tagline': tagline,
-        'base': base,
-        'custom': custom,
-      };
+    'id': id,
+    'name': name,
+    'vendor': vendor,
+    'region': region,
+    'category': category,
+    'color':
+        '#${color.toARGB32().toRadixString(16).padLeft(8, '0').substring(2)}',
+    'emoji': emoji,
+    'tagline': _tagline,
+    'base': base,
+    'custom': custom,
+  };
 
   String get categoryLabel => switch (category) {
-        'text' => '文本',
-        'image' => '图像',
-        'video' => '视频',
-        'audio' => '音频',
-        _ => '其他',
-      };
+    'text' => L10n.s('文本'),
+    'image' => L10n.s('图像'),
+    'video' => L10n.s('视频'),
+    'audio' => L10n.s('音频'),
+    _ => L10n.s('其他'),
+  };
 }
 
 class QuizOption {
-  final String text;
+  final String _text;
+  final String? _read;
+  final String? enText;
+  final String? enRead;
   final Map<String, int> scores;
-  final String? read;
 
-  const QuizOption({required this.text, required this.scores, this.read});
+  const QuizOption({
+    required String text,
+    required this.scores,
+    String? read,
+    this.enText,
+    this.enRead,
+  }) : _text = text,
+       _read = read;
 
-  factory QuizOption.fromJson(Map<String, dynamic> json) {
+  String get text => (L10n.isEn ? enText : null) ?? _text;
+  String? get read => (L10n.isEn ? enRead : null) ?? _read;
+
+  factory QuizOption.fromJson(
+    Map<String, dynamic> json, {
+    String? enText,
+    String? enRead,
+  }) {
     final raw = (json['scores'] as Map?) ?? const {};
     return QuizOption(
       text: json['text'] as String,
@@ -136,57 +167,86 @@ class QuizOption {
         for (final e in raw.entries) e.key as String: (e.value as num).toInt(),
       },
       read: json['read'] as String?,
+      enText: enText,
+      enRead: enRead,
     );
   }
 }
 
 class QuizQuestion {
   final String id;
-  final String text;
+  final String _text;
   final List<QuizOption> options;
 
   /// 经典实验的标题与引导语，普通问卷题为 null。
-  final String? title;
-  final String? intro;
+  final String? _title;
+  final String? _intro;
+
+  String get text => (L10n.isEn ? questionTextEn[id] : null) ?? _text;
+  String? get title => (L10n.isEn ? questionTitleEn[id] : null) ?? _title;
+  String? get intro => (L10n.isEn ? questionTextEn[id] : null) ?? _intro;
 
   const QuizQuestion({
     required this.id,
-    required this.text,
+    required String text,
     required this.options,
-    this.title,
-    this.intro,
-  });
+    String? title,
+    String? intro,
+  }) : _text = text,
+       _title = title,
+       _intro = intro;
 
-  factory QuizQuestion.fromJson(Map<String, dynamic> json) => QuizQuestion(
-        id: json['id'] as String,
-        // 经典实验没有 text，用引导语作为题干。
-        text: (json['text'] ?? json['intro'] ?? '') as String,
-        title: json['title'] as String?,
-        intro: json['intro'] as String?,
-        options: (json['options'] as List)
-            .map((e) => QuizOption.fromJson(e as Map<String, dynamic>))
-            .toList(),
-      );
+  factory QuizQuestion.fromJson(Map<String, dynamic> json) {
+    final id = json['id'] as String;
+    final optTexts = questionOptionsEn[id];
+    final optReads = optionReadEn[id];
+    final rawOpts = json['options'] as List;
+    return QuizQuestion(
+      id: id,
+      // 经典实验没有 text，用引导语作为题干。
+      text: (json['text'] ?? json['intro'] ?? '') as String,
+      title: json['title'] as String?,
+      intro: json['intro'] as String?,
+      options: [
+        for (var i = 0; i < rawOpts.length; i++)
+          QuizOption.fromJson(
+            rawOpts[i] as Map<String, dynamic>,
+            enText: (optTexts != null && i < optTexts.length)
+                ? optTexts[i]
+                : null,
+            enRead: (optReads != null && i < optReads.length)
+                ? optReads[i]
+                : null,
+          ),
+      ],
+    );
+  }
 }
 
 class Persona {
   final String id;
-  final String name;
+  final String _name;
   final String emoji;
-  final String tagline;
-  final String desc;
+  final String _tagline;
+  final String _desc;
+
+  String get name => (L10n.isEn ? personaNameEn[id] : null) ?? _name;
+  String get tagline => (L10n.isEn ? personaTaglineEn[id] : null) ?? _tagline;
+  String get desc => (L10n.isEn ? personaDescEn[id] : null) ?? _desc;
   final Map<String, int> vector;
   final List<String> roasts;
 
   const Persona({
     required this.id,
-    required this.name,
+    required String name,
     required this.emoji,
-    required this.tagline,
-    required this.desc,
+    required String tagline,
+    required String desc,
     required this.vector,
     required this.roasts,
-  });
+  }) : _name = name,
+       _tagline = tagline,
+       _desc = desc;
 
   factory Persona.fromJson(Map<String, dynamic> json) {
     final raw = json['vector'] as Map<String, dynamic>;
@@ -234,19 +294,18 @@ class Character {
     Map<String, dynamic> json, {
     bool hasBust = false,
     bool hasFull = false,
-  }) =>
-      Character(
-        modelId: json['modelId'] as String,
-        name: json['name'] as String,
-        title: (json['title'] as String?) ?? '',
-        personality: (json['personality'] as String?) ?? '',
-        elements: (json['elements'] as String?) ?? '',
-        catchphrase: (json['catchphrase'] as String?) ?? '',
-        voice: (json['voice'] as String?) ?? '',
-        roasts: ((json['roasts'] as List?) ?? const []).cast<String>(),
-        hasBust: hasBust,
-        hasFull: hasFull,
-      );
+  }) => Character(
+    modelId: json['modelId'] as String,
+    name: json['name'] as String,
+    title: (json['title'] as String?) ?? '',
+    personality: (json['personality'] as String?) ?? '',
+    elements: (json['elements'] as String?) ?? '',
+    catchphrase: (json['catchphrase'] as String?) ?? '',
+    voice: (json['voice'] as String?) ?? '',
+    roasts: ((json['roasts'] as List?) ?? const []).cast<String>(),
+    hasBust: hasBust,
+    hasFull: hasFull,
+  );
 
   String get bustPath => 'assets/images/characters_web/${modelId}_bust.webp';
   String get fullPath => 'assets/images/characters_web/${modelId}_full.webp';
@@ -345,7 +404,11 @@ class ContentLibrary {
       personas.firstWhere((p) => p.id == id, orElse: () => personas.first);
 
   /// 取某个模型的吐槽：专属优先，不足时用与其最弱维度对应的通用槽点补齐。
-  List<String> roastsFor(AiModel model, Map<String, int> scores, {int count = 3}) {
+  List<String> roastsFor(
+    AiModel model,
+    Map<String, int> scores, {
+    int count = 3,
+  }) {
     final result = <String>[];
     final own = List<String>.from(modelRoasts[model.id] ?? const []);
     own.shuffle();
@@ -370,6 +433,7 @@ class ContentLibrary {
   List<String> _weakestCategories(Map<String, int> scores) {
     final pairs = <MapEntry<String, double>>[];
     final v = scores;
+    // 注意：这里是 categories Map 的中文数据键，绝不能翻译。
     pairs.add(MapEntry('幻觉', v['hallucination']!.toDouble()));
     pairs.add(MapEntry('嘴硬', v['stubborn']!.toDouble()));
     pairs.add(MapEntry('拒绝', (100 - v['obedience']!).toDouble()));
@@ -393,7 +457,8 @@ class ContentLibrary {
     Character? character,
     int total = 5,
   }) {
-    final characterRoasts = (character?.roasts.toList()?..shuffle()) ?? <String>[];
+    final characterRoasts =
+        (character?.roasts.toList()?..shuffle()) ?? <String>[];
     final personaRoasts = persona.roasts.toList()..shuffle();
     final modelRoasts = roastsFor(model, scores, count: 4);
 
@@ -422,6 +487,7 @@ class ContentLibrary {
 
 Color _parseColor(String hex) {
   final clean = hex.replaceAll('#', '');
-  final value = int.tryParse(clean.length == 6 ? 'FF$clean' : clean) ?? 0xFF6366F1;
+  final value =
+      int.tryParse(clean.length == 6 ? 'FF$clean' : clean) ?? 0xFF6366F1;
   return Color(value);
 }
